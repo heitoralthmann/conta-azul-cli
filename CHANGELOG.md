@@ -9,6 +9,19 @@ no [contrato de saída](docs/guia/contrato-de-saida.md).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-06
+
+### Changed
+
+- **Aceita Symfony 7.4 além do 8.x.** `symfony/console`, `dotenv`,
+  `http-client` e `yaml` passam a `^7.4 || ^8.0`. O pacote não instalava em
+  projetos presos ao Symfony 7.4, como o Drupal 11: o Composer resolvia em
+  silêncio a v0.1.0, última versão que ainda aceitava o 7. A camada de API só
+  depende de `symfony/http-client-contracts`, e a suíte e o PHPStan passam nas
+  duas versões. O `composer.lock` continua no 8, então o PHAR e o Homebrew não
+  mudam; um job novo no CI resolve o 7.4 e roda testes e análise estática
+  contra ele.
+
 ## [0.19.4] - 2026-08-28
 
 ### Changed
@@ -1047,7 +1060,8 @@ Primeira versão tagueada.
 - Pacote renomeado de `contaazul-cli/cli` para `heitoralthmann/conta-azul-cli`,
   com aviso de não-oficialidade adicionado ao README.
 
-[Unreleased]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.4...HEAD
+[Unreleased]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.4...v0.20.0
 [0.19.4]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.3...v0.19.4
 [0.19.3]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.2...v0.19.3
 [0.19.2]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.1...v0.19.2
