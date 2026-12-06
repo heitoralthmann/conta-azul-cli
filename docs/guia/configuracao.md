@@ -106,16 +106,41 @@ Nem todo scope serve: `financeiro` é recusado com `invalid_scope`. Se `CA_SCOPE
 
 ## `CA_AUTHORIZE_URL` e `CA_TOKEN_URL` andam em par
 
-**Um authorization code só pode ser resgatado no servidor que o emitiu.** Os dois endpoints têm que pertencer ao mesmo servidor de autorização. Os defaults já satisfazem isso e servem tanto produção quanto sandbox:
+**Um authorization code só pode ser resgatado no servidor que o emitiu.** A
+Conta Azul tem dois servidores de autorização, e cada aplicação pertence a um
+deles. Os dois endpoints têm que ser do mesmo par:
 
+| Aplicação | `CA_AUTHORIZE_URL` | `CA_TOKEN_URL` |
+|---|---|---|
+| Criada antes do Portal do Desenvolvedor atual (o default) | `https://auth.contaazul.com/oauth2/authorize` | `https://auth.contaazul.com/oauth2/token` |
+| Criada no [Portal do Desenvolvedor](https://developers-portal.contaazul.com/) atual | `https://login.contaazul.com/#/oauth/authorize` | `https://api-v2.contaazul.com/oauth/token` |
+
+O segundo par é o que a documentação oficial descreve, em
+[Solicitar um Código de Autorização](https://developers.contaazul.com/requestingcode)
+e [Trocar o código por tokens](https://developers.contaazul.com/changecode). É
+também a URL que o portal mostra pronta nos detalhes da aplicação. Os defaults
+seguem no primeiro par porque é nele que as instalações existentes estão.
+
+Na prática, o `client_id` denuncia o servidor: o par do Cognito
+(`auth.contaazul.com`) emite ids de 26 caracteres em minúsculas e dígitos; o
+portal atual, de 48 caracteres com maiúsculas e minúsculas. Um `client_id` do
+portal no `/oauth2/authorize` do Cognito é recusado logo no login, com
+`error=invalid_request`.
+
+> **Não misture os pares.** Autorizar em `login.contaazul.com` e trocar o code
+> no `/oauth2/token` do Cognito é a combinação que engana: a tela de login
+> funciona, exibe o nome do app e devolve um `code` no callback, mas a troca
+> falha com **`invalid_grant`**, como se o código tivesse expirado. Já caímos
+> nessa. Quando a troca falha assim, o erro do CLI aponta o par misturado e diz
+> qual `CA_TOKEN_URL` combina com a autorização configurada.
+
+Para uma aplicação do portal atual:
+
+```dotenv
+CA_AUTHORIZE_URL=https://login.contaazul.com/#/oauth/authorize
+CA_TOKEN_URL=https://api-v2.contaazul.com/oauth/token
+CA_SCOPE="openid profile aws.cognito.signin.user.admin"
 ```
-CA_AUTHORIZE_URL = https://auth.contaazul.com/oauth2/authorize
-CA_TOKEN_URL     = https://auth.contaazul.com/oauth2/token
-```
-
-Na prática, só mexa nessas variáveis se a Conta Azul mudar os endpoints — e mexa nas duas.
-
-> **Não aponte `CA_AUTHORIZE_URL` para `https://login.contaazul.com/#/oauth/authorize`.** Aquela tela funciona, exibe o nome do app e devolve um `code` no callback — mas é a SPA de login, e ela emite o code através de `api-v2.contaazul.com/oauth/authorize`, um emissor diferente. O `/oauth2/token` do Cognito não reconhece esse code, e a troca falha com **`invalid_grant`** logo depois de um login aparentemente bem-sucedido. Já caímos nessa: o sintoma não aponta para a causa, porque a parte visível do fluxo se comporta como se estivesse certa.
 
 ## Callback OAuth com HTTPS
 

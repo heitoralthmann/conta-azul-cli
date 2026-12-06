@@ -9,6 +9,31 @@ no [contrato de saída](docs/guia/contrato-de-saida.md).
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-06
+
+### Fixed
+
+- **O aviso de par misturado deixou de acusar o par do Portal do
+  Desenvolvedor.** Num `invalid_grant` da troca do código, o CLI avisava sempre
+  que `CA_AUTHORIZE_URL` e `CA_TOKEN_URL` estivessem em hosts diferentes. O par
+  que a documentação oficial descreve para as aplicações do portal atual
+  (`login.contaazul.com/#/oauth/authorize` com
+  `api-v2.contaazul.com/oauth/token`) fica em dois hosts por desenho, e recebia
+  o aviso errado. O CLI agora conhece os dois servidores de autorização da
+  Conta Azul: só avisa quando o par está de fato misturado e diz qual
+  `CA_TOKEN_URL` combina com a autorização configurada. Para um servidor
+  desconhecido, continua comparando os hosts.
+
+### Docs
+
+- **Os dois pares de endpoints OAuth estão documentados.** A configuração
+  dizia para nunca usar `login.contaazul.com/#/oauth/authorize`. Isso vale
+  contra o `/oauth2/token` do Cognito, mas é exatamente o endpoint das
+  aplicações criadas no Portal do Desenvolvedor atual, cujo `client_id` o
+  Cognito recusa com `invalid_request`. `docs/guia/configuracao.md`, o
+  `.env.example` e o modelo do `ca config init` passam a mostrar os dois pares e
+  como saber qual usar. Os defaults não mudam.
+
 ## [0.20.0] - 2026-12-06
 
 ### Changed
@@ -1069,7 +1094,8 @@ Primeira versão tagueada.
 - Pacote renomeado de `contaazul-cli/cli` para `heitoralthmann/conta-azul-cli`,
   com aviso de não-oficialidade adicionado ao README.
 
-[Unreleased]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.20.1...HEAD
+[0.20.1]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.4...v0.20.0
 [0.19.4]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.3...v0.19.4
 [0.19.3]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.2...v0.19.3

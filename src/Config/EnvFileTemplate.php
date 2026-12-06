@@ -50,11 +50,13 @@ final class EnvFileTemplate
     # Janela para concluir o login no navegador, em segundos.
     # CA_CALLBACK_TIMEOUT=300
 
-    # Endpoints. Os defaults servem produção e sandbox; normalmente não se mexe.
+    # Endpoints. Os defaults servem as aplicações criadas antes do Portal do
+    # Desenvolvedor atual. Aplicação do portal atual: descomente os dois
+    # abaixo, que andam em par (veja docs/guia/configuracao.md).
+    # CA_AUTHORIZE_URL=https://login.contaazul.com/#/oauth/authorize
+    # CA_TOKEN_URL=https://api-v2.contaazul.com/oauth/token
     # CA_API_BASE_URL=https://api-v2.contaazul.com
     # CA_AUTH_BASE_URL=https://auth.contaazul.com
-    # CA_AUTHORIZE_URL=https://auth.contaazul.com/oauth2/authorize
-    # CA_TOKEN_URL=https://auth.contaazul.com/oauth2/token
 
     # Caminho do arquivo de tokens.
     # CA_CLI_TOKEN_PATH=~/.config/conta-azul-cli/tokens.json
