@@ -24,6 +24,21 @@ use const PHP_URL_HOST;
 /** Symfony HTTP adapter for Conta Azul's OAuth token endpoint. */
 final class OAuthClient implements OAuthGatewayInterface
 {
+  /**
+   * Token endpoint of each known authorization server, keyed by the host of
+   * its authorization endpoint.
+   *
+   * Conta Azul runs two: the Cognito pair the defaults point to, which serves
+   * apps created before the current developer portal, and the pair the portal
+   * documents for the apps it creates (developers.contaazul.com/changecode).
+   * The portal pair lives on two hosts by design, so "different hosts" alone
+   * no longer means "mixed servers".
+   */
+  private const array TOKEN_URL_BY_AUTHORIZE_HOST = [
+    'auth.contaazul.com'  => 'https://auth.contaazul.com/oauth2/token',
+    'login.contaazul.com' => 'https://api-v2.contaazul.com/oauth/token',
+  ];
+
   /** Creates an OAuth adapter using the shared HTTP client and configuration. */
   public function __construct(
       private readonly HttpClientInterface $httpClient,
@@ -124,20 +139,48 @@ final class OAuthClient implements OAuthGatewayInterface
 
   /**
    * A code is only redeemable at the server that minted it, and pointing the
-   * two endpoints at different hosts fails exactly like an expired code — the
-   * login itself looks perfectly healthy. That cost us a long debugging
-   * session, so when the hosts disagree the error says so outright.
+   * two endpoints at different servers fails exactly like an expired code —
+   * the login itself looks perfectly healthy. That cost us a long debugging
+   * session, so when the pair is mixed the error says so outright.
    */
   private function endpointMismatchHint(): string {
     $authorizeHost = parse_url($this->config->authorizeUrl, PHP_URL_HOST);
     $tokenHost     = parse_url($this->config->tokenUrl, PHP_URL_HOST);
 
-    if (! is_string($authorizeHost) || ! is_string($tokenHost) || $authorizeHost === $tokenHost) {
+    if (! is_string($authorizeHost) || ! is_string($tokenHost)) {
       return '';
     }
 
-    return sprintf(' Atenção: a autorização acontece em %s mas a troca do código em %s.', $authorizeHost, $tokenHost)
-    . ' Um código só é resgatável em quem o emitiu — confira CA_AUTHORIZE_URL e CA_TOKEN_URL.';
+    $expectedTokenUrl = self::TOKEN_URL_BY_AUTHORIZE_HOST[$authorizeHost] ?? null;
+    if ($expectedTokenUrl === null) {
+      // An unknown server: the only evidence left is the hosts themselves.
+      return $authorizeHost === $tokenHost ? '' : $this->mismatchMessage($authorizeHost, $tokenHost, null);
+    }
+
+    if (parse_url($expectedTokenUrl, PHP_URL_HOST) === $tokenHost) {
+      return '';
+    }
+
+    return $this->mismatchMessage($authorizeHost, $tokenHost, $expectedTokenUrl);
+  }
+
+  /** Builds the hint, naming the token endpoint of the server when known. */
+  private function mismatchMessage(
+      string $authorizeHost,
+      string $tokenHost,
+      string|null $expectedTokenUrl,
+  ): string {
+    $message = sprintf(
+        ' Atenção: a autorização acontece em %s mas a troca do código em %s.',
+        $authorizeHost,
+        $tokenHost,
+    ) . ' Um código só é resgatável em quem o emitiu — confira CA_AUTHORIZE_URL e CA_TOKEN_URL.';
+
+    if ($expectedTokenUrl !== null) {
+      $message .= sprintf(' Com a autorização em %s, use CA_TOKEN_URL=%s.', $authorizeHost, $expectedTokenUrl);
+    }
+
+    return $message;
   }
 
   /**

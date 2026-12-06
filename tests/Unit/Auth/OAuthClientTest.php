@@ -207,6 +207,62 @@ final class OAuthClientTest extends TestCase
       self::assertStringContainsString('login.contaazul.com', $e->getMessage());
       self::assertStringContainsString('auth.contaazul.com', $e->getMessage());
       self::assertStringContainsString('CA_AUTHORIZE_URL', $e->getMessage());
+      // The server is known, so the hint names the token endpoint that pairs.
+      self::assertStringContainsString('CA_TOKEN_URL=https://api-v2.contaazul.com/oauth/token', $e->getMessage());
+    }
+  }
+
+  public function testInvalidGrantStaysQuietForTheDeveloperPortalPair(): void {
+    // The pair developers.contaazul.com documents for portal apps sits on two
+    // hosts by design: it is not a mismatch.
+    putenv('CA_AUTHORIZE_URL=https://login.contaazul.com/#/oauth/authorize');
+    putenv('CA_TOKEN_URL=https://api-v2.contaazul.com/oauth/token');
+    $client = new MockHttpClient(
+        [
+          new MockResponse('{"error":"invalid_grant"}', ['http_code' => 400]),
+        ],
+    );
+
+    try {
+      (new OAuthClient($client, new Configuration()))->exchangeCode('stale-code');
+      self::fail('Expected CliException');
+    } catch (CliException $e) {
+      self::assertStringNotContainsString('CA_AUTHORIZE_URL', $e->getMessage());
+    }
+  }
+
+  public function testInvalidGrantPointsAtTheCognitoTokenEndpointWhenAuthorizingThere(): void {
+    putenv('CA_TOKEN_URL=https://api-v2.contaazul.com/oauth/token');
+    $client = new MockHttpClient(
+        [
+          new MockResponse('{"error":"invalid_grant"}', ['http_code' => 400]),
+        ],
+    );
+
+    try {
+      (new OAuthClient($client, new Configuration()))->exchangeCode('foreign-code');
+      self::fail('Expected CliException');
+    } catch (CliException $e) {
+      self::assertStringContainsString('CA_TOKEN_URL=https://auth.contaazul.com/oauth2/token', $e->getMessage());
+    }
+  }
+
+  public function testInvalidGrantFallsBackToHostsForAnUnknownServer(): void {
+    putenv('CA_AUTHORIZE_URL=https://sso.example.com/authorize');
+    putenv('CA_TOKEN_URL=https://tokens.example.com/token');
+    $client = new MockHttpClient(
+        [
+          new MockResponse('{"error":"invalid_grant"}', ['http_code' => 400]),
+        ],
+    );
+
+    try {
+      (new OAuthClient($client, new Configuration()))->exchangeCode('foreign-code');
+      self::fail('Expected CliException');
+    } catch (CliException $e) {
+      self::assertStringContainsString('sso.example.com', $e->getMessage());
+      self::assertStringContainsString('tokens.example.com', $e->getMessage());
+      self::assertStringNotContainsString('use CA_TOKEN_URL=', $e->getMessage());
     }
   }
 
