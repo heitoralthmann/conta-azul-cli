@@ -18,9 +18,18 @@ no [contrato de saída](docs/guia/contrato-de-saida.md).
   projetos presos ao Symfony 7.4, como o Drupal 11: o Composer resolvia em
   silêncio a v0.1.0, última versão que ainda aceitava o 7. A camada de API só
   depende de `symfony/http-client-contracts`, e a suíte e o PHPStan passam nas
-  duas versões. O `composer.lock` continua no 8, então o PHAR e o Homebrew não
-  mudam; um job novo no CI resolve o 7.4 e roda testes e análise estática
+  duas versões. O `composer.lock` continua no 8, que é o que vai no PHAR e no
+  Homebrew; um job novo no CI resolve o 7.4 e roda testes e análise estática
   contra ele.
+
+### Security
+
+- **`symfony/http-client` 8.1.13**, fora do alcance da
+  [CVE-2026-133758](https://symfony.com/cve-2026-133758) e da
+  [CVE-2026-134792](https://symfony.com/cve-2026-134792). A constraint sobe
+  para `^7.4.24 || ^8.1.12`, então nenhum projeto que instale o pacote resolve
+  uma versão afetada, seja qual for o major. O job `audit` estava vermelho no
+  `main` desde 30/11 por causa delas.
 
 ## [0.19.4] - 2026-08-28
 
