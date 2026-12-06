@@ -42,3 +42,35 @@ jobs:
 
       - name: Run tests
         run: composer test
+
+  # O composer.json aceita Symfony ^7.4 || ^8.0 para o pacote caber em
+  # projetos presos ao 7.4, como o Drupal 11. O composer.lock fixa o 8, então
+  # sem este job nada no CI exercita a outra metade da constraint.
+  symfony-7:
+    name: Symfony 7.4 (PHP 8.4)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2.37.2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, openssl, posix
+          coverage: none
+
+      - name: Install dependencies with Symfony 7.4
+        run: >-
+          composer update --no-interaction --prefer-dist --with-all-dependencies
+          symfony/console symfony/dotenv symfony/http-client symfony/yaml
+          --with symfony/console:~7.4
+          --with symfony/dotenv:~7.4
+          --with symfony/http-client:~7.4
+          --with symfony/yaml:~7.4
+
+      - name: Run tests
+        run: composer test
+
+      - name: Run static analysis
+        run: composer stan:src
