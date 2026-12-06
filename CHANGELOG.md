@@ -9,6 +9,8 @@ no [contrato de saída](docs/guia/contrato-de-saida.md).
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-06
+
 ### Fixed
 
 - **O aviso de par misturado deixou de acusar o par do Portal do
@@ -1092,7 +1094,8 @@ Primeira versão tagueada.
 - Pacote renomeado de `contaazul-cli/cli` para `heitoralthmann/conta-azul-cli`,
   com aviso de não-oficialidade adicionado ao README.
 
-[Unreleased]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.20.1...HEAD
+[0.20.1]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.4...v0.20.0
 [0.19.4]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.3...v0.19.4
 [0.19.3]: https://github.com/heitoralthmann/conta-azul-cli/compare/v0.19.2...v0.19.3
